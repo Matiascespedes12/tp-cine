@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { Modal } from '../../core/modal';
 import { PropuestaPendiente, PropuestasAdmin } from '../propuestas-admin';
 
 @Component({
@@ -18,6 +19,7 @@ export class Propuestas implements OnInit {
   constructor(
     private servicio: PropuestasAdmin,
     private router: Router,
+    private modal: Modal,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -35,7 +37,14 @@ export class Propuestas implements OnInit {
   }
 
   async rechazar(p: PropuestaPendiente) {
-    if (!confirm(`¿Rechazar la propuesta "${p.titulo}"? Se le avisa al cliente.`)) return;
+    const confirmado = await this.modal.confirmar({
+      titulo: 'Rechazar propuesta',
+      mensaje: `¿Rechazar la propuesta "${p.titulo}"? Se le avisa al cliente.`,
+      textoConfirmar: 'Rechazar',
+      textoCancelar: 'Volver',
+      peligro: true
+    });
+    if (!confirmado) return;
 
     this.error = null;
     this.mensaje = null;
@@ -50,4 +59,3 @@ export class Propuestas implements OnInit {
     this.cdr.detectChanges();
   }
 }
-

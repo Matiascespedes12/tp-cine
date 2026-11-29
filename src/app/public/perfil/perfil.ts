@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
+import { Modal } from '../../core/modal';
 import { Espera, EsperaActiva } from '../espera';
 import { MiEntrada, MisEntradas } from '../mis-entradas';
 
@@ -25,6 +26,7 @@ export class Perfil implements OnInit {
     private auth: Auth,
     private servicio: MisEntradas,
     private espera: Espera,
+    private modal: Modal,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -64,10 +66,16 @@ export class Perfil implements OnInit {
   }
 
   async cancelar(e: MiEntrada) {
-    const pregunta =
-      `¿Cancelar la entrada de "${e.funciones.peliculas.nombre}" (butaca ${e.butacas.fila}${e.butacas.numero})? ` +
-      'No se devuelve dinero: el importe pasa a tu crédito.';
-    if (!confirm(pregunta)) return;
+    const confirmado = await this.modal.confirmar({
+      titulo: 'Cancelar entrada',
+      mensaje:
+        `¿Cancelar la entrada de "${e.funciones.peliculas.nombre}" (butaca ${e.butacas.fila}${e.butacas.numero})? ` +
+        'No se devuelve dinero: el importe pasa a tu crédito.',
+      textoConfirmar: 'Cancelar entrada',
+      textoCancelar: 'Volver',
+      peligro: true
+    });
+    if (!confirmado) return;
 
     this.error = null;
     this.mensaje = null;
@@ -84,5 +92,3 @@ export class Perfil implements OnInit {
     this.cdr.detectChanges();
   }
 }
-
-

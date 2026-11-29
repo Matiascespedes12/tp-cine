@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Modal } from '../../core/modal';
 import { Asignacion, PERMISOS, Rol, RolesAdmin } from '../roles-admin';
 
 @Component({
@@ -25,6 +26,7 @@ export class Roles implements OnInit {
 
   constructor(
     private servicio: RolesAdmin,
+    private modal: Modal,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -84,7 +86,14 @@ export class Roles implements OnInit {
   }
 
   async eliminar(rol: Rol) {
-    if (!confirm(`¿Eliminar el rol "${rol.nombre}"? Los usuarios que lo tengan pierden esos permisos.`)) return;
+    const confirmado = await this.modal.confirmar({
+      titulo: 'Eliminar rol',
+      mensaje: `¿Eliminar el rol "${rol.nombre}"? Los usuarios que lo tengan pierden esos permisos.`,
+      textoConfirmar: 'Eliminar rol',
+      textoCancelar: 'Volver',
+      peligro: true
+    });
+    if (!confirmado) return;
 
     this.error = null;
     this.mensaje = null;

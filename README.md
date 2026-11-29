@@ -78,6 +78,7 @@ src/app/
 - **Pipes:** `date` y `currency` (idioma `es-AR` registrado) y un pipe propio, `restriccionEdad`.
 - **Formularios reactivos:** registro y propuestas, con `required`, `email`, `minLength`, `maxLength`, `min`/`max` y un validador propio (`fechaNoFutura`).
 - **Guards:** `canActivate` (administrador, personal y permisos) y `canDeactivate` (avisa si salís del mapa con butacas elegidas).
+- **Modal propio:** un servicio `Modal` (con un signal) y un componente `ModalHost` montado en la raíz. Cualquier pantalla pide una confirmación con `await modal.confirmar({...})` y recibe `true` o `false`; reemplaza al `confirm()` del navegador en cancelar entrada, cancelar función, rechazar propuesta, eliminar rol y salir del mapa. El guard `canDeactivate` devuelve la promesa del modal, así que el router espera la respuesta.
 - **PWA:** manifest, íconos y service worker; la app se instala y abre en su propia ventana.
 - Husos horarios: `timestamptz` y horario de Argentina (UTC-3) indicado de forma explícita al crear funciones.
 

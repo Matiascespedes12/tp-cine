@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FuncionesAdmin } from '../funciones-admin';
 import { EsperaAdmin } from '../espera-admin/espera-admin';
+import { Modal } from '../../core/modal';
 
 @Component({
   selector: 'app-funciones',
@@ -25,6 +26,7 @@ export class Funciones implements OnInit {
 
   constructor(
     private servicio: FuncionesAdmin,
+    private modal: Modal,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -57,10 +59,16 @@ export class Funciones implements OnInit {
   }
 
   async cancelar(funcion: any) {
-    const pregunta =
-      `¿Cancelar la función de "${funcion.peliculas.nombre}"? ` +
-      'Todas las entradas vendidas pasan a crédito y se avisa a cada comprador. No se puede deshacer.';
-    if (!confirm(pregunta)) return;
+    const confirmado = await this.modal.confirmar({
+      titulo: 'Cancelar función',
+      mensaje:
+        `¿Cancelar la función de "${funcion.peliculas.nombre}"? ` +
+        'Todas las entradas vendidas pasan a crédito y se avisa a cada comprador. No se puede deshacer.',
+      textoConfirmar: 'Cancelar función',
+      textoCancelar: 'Volver',
+      peligro: true
+    });
+    if (!confirmado) return;
 
     this.mensaje = null;
     this.error = null;
