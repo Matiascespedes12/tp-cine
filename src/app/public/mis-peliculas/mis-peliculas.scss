@@ -1,0 +1,80 @@
+.mis-peliculas {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  color: #f2f2f2;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  h1 {
+    color: #d4af37;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.aviso {
+  color: #bbb;
+
+  a {
+    color: #d4af37;
+  }
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.25rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #f2f2f2;
+  text-decoration: none;
+
+  img,
+  .sin-imagen {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+
+  .sin-imagen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #222;
+    color: #777;
+  }
+
+  .datos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.75rem;
+  }
+
+  .fecha {
+    font-size: 0.8rem;
+    color: #999;
+  }
+
+  .estrellas {
+    color: #d4af37;
+    letter-spacing: 2px;
+  }
+
+  .comentario {
+    font-size: 0.8rem;
+    color: #bbb;
+    font-style: italic;
+  }
+
+  .sin-calificar {
+    font-size: 0.8rem;
+    color: #888;
+  }
+}

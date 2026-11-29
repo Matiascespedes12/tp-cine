@@ -47,3 +47,6 @@ export class MisEntradas {
     return { exito: true, credito: Number(data.credito), ofrecida: !!data.ofrecida_a_la_lista };
   }
 }
+
+
+

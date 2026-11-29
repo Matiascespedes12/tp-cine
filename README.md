@@ -90,6 +90,7 @@ src/app/
 - Registro e inicio de sesión; barra con sesión, permisos y notificaciones.
 - Compra con o sin sesión, cupón de primera compra, uso del crédito, QR por entrada con el código escrito para ingreso manual. En películas con restricción de edad, el resumen y la compra confirmada aclaran que los menores deben ir acompañados de un adulto.
 - Candy bar: el admin carga categorías y productos, el cliente los suma a la compra y el personal los entrega con el mismo QR.
+- Mis películas: historial visual de las películas que el usuario ya vio (entrada no cancelada de una función pasada), con póster, fecha y su propia calificación.
 - Mi perfil: crédito, entradas con cancelación hasta 2 horas antes, y listas de espera con posición.
 - Panel de administración: películas con póster (crear, editar, ocultar y mostrar), funciones con sala automática y cancelación atómica, propuestas, roles, cupones (primera compra y por edad), reporte de facturación, candy bar y lista de espera por función.
 - Validación de entradas y entrega del candy por el personal.
@@ -101,7 +102,7 @@ Funcionalidades del pedido que no están:
 
 - Combos y programa de puntos.
 - PDF de la entrada y escaneo del QR con cámara (hoy el código se escribe a mano).
-- Preventa, "Próximamente", alertas y "Mis películas".
+- Preventa, "Próximamente" y alertas.
 - Reportes con gráficos y exportación a PDF o Excel, y log de actividad.
 - Administración de salas y butacas, y funciones repetidas por día de la semana.
 - Push con la app cerrada: hoy los avisos llegan por la campanita y como aviso del sistema mientras la app está abierta o instalada y conectada. Con la app cerrada del todo haría falta una Edge Function de Supabase con claves VAPID.

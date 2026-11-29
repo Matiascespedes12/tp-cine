@@ -1,0 +1,46 @@
+<div class="mis-peliculas">
+  <h1>Mis películas</h1>
+
+  @if (cargando) {
+    <p class="aviso">Cargando...</p>
+  } @else if (sinSesion) {
+    <p class="aviso">
+      Iniciá sesión para ver las películas que viste.
+      <a routerLink="/login">Iniciar sesión</a>
+    </p>
+  } @else if (peliculas.length === 0) {
+    <p class="aviso">
+      Todavía no viste ninguna película. Cuando asistas a una función, va a aparecer acá.
+    </p>
+  } @else {
+    <div class="grilla">
+      @for (p of peliculas; track p.pelicula_id) {
+        <a class="tarjeta" [routerLink]="['/pelicula', p.pelicula_id]">
+          @if (p.imagen_url) {
+            <img [src]="p.imagen_url" [alt]="p.nombre">
+          } @else {
+            <div class="sin-imagen">Sin póster</div>
+          }
+          <div class="datos">
+            <strong>{{ p.nombre }}</strong>
+            <span class="fecha">Vista el {{ p.fecha_vista | date: 'dd/MM/yyyy' }}</span>
+            @if (p.calificacion) {
+              <span class="estrellas" [attr.aria-label]="'Tu calificación: ' + p.calificacion + ' de 5'">
+                {{ estrellas(p.calificacion) }}
+              </span>
+              @if (p.comentario) {
+                <span class="comentario">“{{ p.comentario }}”</span>
+              }
+            } @else {
+              <span class="sin-calificar">Todavía no la calificaste</span>
+            }
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>
+
+
+
+

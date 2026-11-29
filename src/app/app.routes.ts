@@ -4,6 +4,7 @@ import { PeliculaDetalle } from './public/pelicula-detalle/pelicula-detalle';
 import { SeleccionButacas } from './public/seleccion-butacas/seleccion-butacas';
 import { Checkout } from './public/checkout/checkout';
 import { Perfil } from './public/perfil/perfil';
+import { MisPeliculas } from './public/mis-peliculas/mis-peliculas';
 import { ProponerPelicula } from './public/proponer-pelicula/proponer-pelicula';
 import { Login } from './auth/login/login';
 import { Registro } from './auth/registro/registro';
@@ -26,6 +27,7 @@ export const routes: Routes = [
   { path: 'funcion/:id/butacas', component: SeleccionButacas, canDeactivate: [salirSeleccionGuard] },
   { path: 'checkout', component: Checkout },
   { path: 'perfil', component: Perfil },
+  { path: 'mis-peliculas', component: MisPeliculas },
   { path: 'proponer', component: ProponerPelicula },
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
@@ -38,6 +40,3 @@ export const routes: Routes = [
   { path: 'admin/cupones', component: Cupones, canActivate: [adminGuard] },
   { path: 'validar', component: Validacion, canActivate: [personalGuard] },
 ];
-
-
-
