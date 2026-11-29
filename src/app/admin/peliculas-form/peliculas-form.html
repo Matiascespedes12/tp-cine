@@ -1,7 +1,9 @@
 <div class="admin">
   <h1>Películas</h1>
 
-  <form (ngSubmit)="crear()">
+  <p class="ok" *ngIf="editandoId">Editando: {{ editandoNombre }}</p>
+
+  <form (ngSubmit)="guardar()">
     <label>
       Nombre
       <input type="text" name="nombre" [(ngModel)]="nombre">
@@ -60,15 +62,18 @@
     </div>
 
     <label>
-      Póster
-      <input type="file" accept="image/*" (change)="elegirPoster($event)">
+      Póster {{ editandoId ? '(dejalo vacío para conservar el actual)' : '' }}
+      <input #posterInput type="file" accept="image/*" (change)="elegirPoster($event)">
     </label>
 
     <p class="error" *ngIf="error">{{ error }}</p>
     <p class="ok" *ngIf="mensaje">{{ mensaje }}</p>
 
     <button type="submit" class="guardar" [disabled]="guardando">
-      {{ guardando ? 'Guardando...' : 'Crear película' }}
+      {{ guardando ? 'Guardando...' : (editandoId ? 'Guardar cambios' : 'Crear película') }}
+    </button>
+    <button type="button" class="visibilidad" *ngIf="editandoId" (click)="cancelarEdicion()">
+      Cancelar edición
     </button>
   </form>
 
@@ -80,10 +85,11 @@
       <span class="etiqueta-oculta" *ngIf="!p.visible">Oculta</span>
       <span class="meta">{{ p.duracion_min }} min · {{ p.formato }} · {{ p.idioma }}</span>
     </div>
-    <button type="button" class="visibilidad" (click)="alternarVisibilidad(p)">
-      {{ p.visible ? 'Ocultar' : 'Mostrar' }}
-    </button>
+    <div class="acciones">
+      <button type="button" class="visibilidad" (click)="editar(p)">Editar</button>
+      <button type="button" class="visibilidad" (click)="alternarVisibilidad(p)">
+        {{ p.visible ? 'Ocultar' : 'Mostrar' }}
+      </button>
+    </div>
   </div>
 </div>
-
-

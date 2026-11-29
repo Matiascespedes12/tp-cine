@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PeliculasAdmin } from '../peliculas-admin';
@@ -29,9 +29,15 @@ export class PeliculasForm implements OnInit {
   // Si la película viene de una propuesta, la guardamos para aceptarla al crear
   propuestaId: string | null = null;
 
+  // Si no es null, el formulario está editando esa película en lugar de crear una
+  editandoId: string | null = null;
+  editandoNombre = '';
+
   error: string | null = null;
   mensaje: string | null = null;
   guardando = false;
+
+  @ViewChild('posterInput') posterInput?: ElementRef<HTMLInputElement>;
 
   constructor(
     private servicio: PeliculasAdmin,
@@ -84,7 +90,64 @@ export class PeliculasForm implements OnInit {
     this.cdr.detectChanges();
   }
 
-  async crear() {
+  // Carga la película elegida en el formulario para modificarla
+  async editar(p: any) {
+    this.error = null;
+    this.mensaje = null;
+
+    const datos = await this.servicio.obtenerPeliculaParaEditar(p.id);
+    if (!datos) {
+      this.error = 'No se pudo cargar la película para editarla.';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    const x = datos.pelicula;
+    this.editandoId = x.id;
+    this.editandoNombre = x.nombre;
+    this.propuestaId = null;
+
+    this.nombre = x.nombre || '';
+    this.sinopsis = x.sinopsis || '';
+    this.duracionMin = x.duracion_min ?? null;
+    this.formato = x.formato || '2D';
+    this.idioma = x.idioma || 'doblada';
+    this.restriccionEdad = x.restriccion_edad ? String(x.restriccion_edad) : '';
+    this.fechaEstreno = x.fecha_estreno ? String(x.fecha_estreno).slice(0, 10) : '';
+    this.generosSeleccionados = datos.generosIds;
+    this.limpiarPoster();
+
+    this.cdr.detectChanges();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelarEdicion() {
+    this.editandoId = null;
+    this.editandoNombre = '';
+    this.error = null;
+    this.mensaje = null;
+    this.limpiarFormulario();
+    this.cdr.detectChanges();
+  }
+
+  private limpiarPoster() {
+    this.poster = null;
+    if (this.posterInput) {
+      this.posterInput.nativeElement.value = '';
+    }
+  }
+
+  private limpiarFormulario() {
+    this.nombre = '';
+    this.sinopsis = '';
+    this.duracionMin = null;
+    this.restriccionEdad = '';
+    this.fechaEstreno = '';
+    this.generosSeleccionados = [];
+    this.limpiarPoster();
+  }
+
+  async guardar() {
     this.error = null;
     this.mensaje = null;
 
@@ -98,20 +161,39 @@ export class PeliculasForm implements OnInit {
       return;
     }
 
+    const datos = {
+      nombre: this.nombre,
+      sinopsis: this.sinopsis,
+      duracionMin: this.duracionMin,
+      formato: this.formato,
+      idioma: this.idioma,
+      restriccionEdad: this.restriccionEdad ? Number(this.restriccionEdad) : null,
+      fechaEstreno: this.fechaEstreno,
+      generosIds: this.generosSeleccionados
+    };
+
     this.guardando = true;
-    const resultado = await this.servicio.crearPelicula(
-      {
-        nombre: this.nombre,
-        sinopsis: this.sinopsis,
-        duracionMin: this.duracionMin,
-        formato: this.formato,
-        idioma: this.idioma,
-        restriccionEdad: this.restriccionEdad ? Number(this.restriccionEdad) : null,
-        fechaEstreno: this.fechaEstreno,
-        generosIds: this.generosSeleccionados
-      },
-      this.poster
-    );
+
+    // Modo edición: se modifica la película existente
+    if (this.editandoId) {
+      const r = await this.servicio.actualizarPelicula(this.editandoId, datos, this.poster);
+      this.guardando = false;
+
+      if (r.exito) {
+        this.mensaje = `Película "${this.nombre}" actualizada.`;
+        this.editandoId = null;
+        this.editandoNombre = '';
+        this.limpiarFormulario();
+        this.peliculas = await this.servicio.obtenerPeliculas();
+      } else {
+        this.error = r.error || 'No se pudo actualizar la película.';
+      }
+      this.cdr.detectChanges();
+      return;
+    }
+
+    // Modo creación
+    const resultado = await this.servicio.crearPelicula(datos, this.poster);
     this.guardando = false;
 
     if (resultado.exito) {
@@ -126,13 +208,7 @@ export class PeliculasForm implements OnInit {
         this.propuestaId = null;
       }
 
-      this.nombre = '';
-      this.sinopsis = '';
-      this.duracionMin = null;
-      this.restriccionEdad = '';
-      this.fechaEstreno = '';
-      this.generosSeleccionados = [];
-      this.poster = null;
+      this.limpiarFormulario();
       this.peliculas = await this.servicio.obtenerPeliculas();
     } else {
       this.error = resultado.error || 'No se pudo crear la película.';
@@ -140,6 +216,3 @@ export class PeliculasForm implements OnInit {
     this.cdr.detectChanges();
   }
 }
-
-
-
