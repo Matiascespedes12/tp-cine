@@ -268,3 +268,6 @@ export class Checkout implements OnInit {
     this.cdr.detectChanges();
   }
 }
+
+
+

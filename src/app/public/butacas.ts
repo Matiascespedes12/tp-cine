@@ -86,3 +86,5 @@ export class Butacas {
     this.supabase.client.removeChannel(canal);
   }
 }
+
+

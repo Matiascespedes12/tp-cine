@@ -18,6 +18,10 @@
     Tu selección incluye butacas VIP, con un precio mayor al de una butaca común.
   </p>
 
+  <p class="aviso-edad" *ngIf="restriccionEdad">
+    Película +{{ restriccionEdad }}: los menores deben ir acompañados de un adulto.
+  </p>
+
   <div class="candy" *ngIf="gruposCandy.length > 0">
     <h2>Sumá algo del candy bar</h2>
     <p class="ayuda">Se retira con el QR de tu primera entrada.</p>
@@ -74,6 +78,10 @@
   <h1>Compra confirmada</h1>
   <p>Presentá estos códigos QR en el ingreso. Cada uno sirve una sola vez.</p>
 
+  <p class="aviso-edad" *ngIf="restriccionEdad">
+    Película +{{ restriccionEdad }}: los menores deben ir acompañados de un adulto.
+  </p>
+
   <div class="desglose resumen-final">
     <div *ngIf="creditoUsadoFinal > 0">
       <span>Crédito usado</span>
@@ -107,7 +115,5 @@
 
   <a routerLink="/" class="confirmar">Volver a la cartelera</a>
 </div>
-
-
 
 
