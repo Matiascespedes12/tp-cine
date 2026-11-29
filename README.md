@@ -17,7 +17,8 @@ Trabajo práctico 1 de Programación IV.
 | PWA | `@angular/pwa` con service worker (`ngsw`) |
 | Despliegue | Vercel (redeploy automático con cada push a `main`) |
 | QR | librería `qrcode` |
-| PDF de la entrada | librería `jspdf` (se carga recién al descargar) |
+| PDF de la entrada y del reporte | librería `jspdf` (se carga recién al descargar) |
+| Excel del reporte | archivo `.xlsx` armado con `fflate` (se carga recién al exportar) |
 
 ## Arquitectura
 
@@ -62,7 +63,7 @@ src/app/
 - **Propuestas de películas:** cada cliente puede tener una propuesta pendiente a la vez (índice único parcial). El admin acepta o rechaza; al aceptar se abre el formulario de películas con los datos cargados, y la propuesta se marca aceptada recién cuando la película se crea.
 - **Roles configurables:** modelo usuario ↔ rol ↔ permiso. El admin crea roles con permisos (`peliculas`, `funciones`, `propuestas`, `validacion`, `reportes`, `candy`) y los asigna por email. `tiene_permiso()` se usa en las políticas RLS y en las funciones; en Angular, un guard por permiso y una barra que muestra solo lo permitido. Gestionar roles es exclusivo del admin, para que nadie pueda darse permisos a sí mismo.
 - **Lista de espera:** cuando una función se agota, los usuarios registrados se anotan y ven su posición. Si alguien cancela su compra (hasta 2 horas antes, con crédito), `cancelar_entrada` ofrece la butaca al primero de la lista con **15 minutos** para comprarla. La reserva se impone con un trigger en `entradas`, también para la compra con crédito. Al vencer el plazo, pasa al siguiente. El admin ve cuánta gente espera por función.
-- **Reporte de facturación:** `reporte_facturacion` agrupa por día (hora de Argentina) las entradas vendidas y lo facturado, sin contar las canceladas. Exige el permiso `reportes`, así que se puede crear un rol que acceda solo a esa sección.
+- **Reporte de facturación:** `reporte_facturacion` agrupa por día (hora de Argentina) las entradas vendidas y lo facturado, sin contar las canceladas. Exige el permiso `reportes`, así que se puede crear un rol que acceda solo a esa sección. Se puede exportar a **PDF** (tabla con totales, con `jspdf`) y a **Excel** (`.xlsx` con fórmula de suma en el total, armado con `fflate`).
 
 **Seguridad (Row Level Security)**
 
@@ -95,7 +96,7 @@ src/app/
 - Candy bar: el admin carga categorías y productos, el cliente los suma a la compra y el personal los entrega con el mismo QR.
 - Mis películas: historial visual de las películas que el usuario ya vio (entrada no cancelada de una función pasada), con póster, fecha y su propia calificación.
 - Mi perfil: crédito, entradas con cancelación hasta 2 horas antes, y listas de espera con posición.
-- Panel de administración: películas con póster (crear, editar, ocultar y mostrar), funciones con sala automática (sueltas o repetidas por día de la semana) y cancelación atómica, propuestas, roles, cupones (primera compra y por edad), reporte de facturación, candy bar y lista de espera por función.
+- Panel de administración: películas con póster (crear, editar, ocultar y mostrar), funciones con sala automática (sueltas o repetidas por día de la semana) y cancelación atómica, propuestas, roles, cupones (primera compra y por edad), reporte de facturación (exportable a PDF y Excel), candy bar y lista de espera por función.
 - Validación de entradas y entrega del candy por el personal.
 - PWA instalable.
 
@@ -106,7 +107,7 @@ Funcionalidades del pedido que no están:
 - Combos y programa de puntos.
 - Escaneo del QR con cámara (hoy el código se escribe a mano).
 - Preventa, "Próximamente" y alertas.
-- Reportes con gráficos y exportación a PDF o Excel, y log de actividad.
+- Reportes con gráficos y log de actividad.
 - Administración de salas y butacas.
 - Push con la app cerrada: hoy los avisos llegan por la campanita y como aviso del sistema mientras la app está abierta o instalada y conectada. Con la app cerrada del todo haría falta una Edge Function de Supabase con claves VAPID.
 

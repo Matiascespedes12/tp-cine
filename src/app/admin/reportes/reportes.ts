@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FilaFacturacion, ReportesAdmin } from '../reportes-admin';
+import { ReporteExport } from '../reporte-export';
 
 @Component({
   selector: 'app-reportes',
@@ -13,10 +14,12 @@ export class Reportes implements OnInit {
   filas: FilaFacturacion[] = [];
   dias = 30;
   cargando = true;
+  exportando = false;
   error: string | null = null;
 
   constructor(
     private servicio: ReportesAdmin,
+    private exportador: ReporteExport,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -43,7 +46,28 @@ export class Reportes implements OnInit {
   get totalFacturado(): number {
     return this.filas.reduce((acc, f) => acc + f.facturado, 0);
   }
+
+  async exportarPdf() {
+    await this.exportar(() => this.exportador.pdf(this.filas, Number(this.dias)));
+  }
+
+  async exportarExcel() {
+    await this.exportar(() => this.exportador.excel(this.filas));
+  }
+
+  private async exportar(accion: () => Promise<void>) {
+    this.exportando = true;
+    this.error = null;
+    this.cdr.detectChanges();
+
+    try {
+      await accion();
+    } catch (e) {
+      console.error('Error al exportar el reporte:', e);
+      this.error = 'No se pudo generar el archivo.';
+    }
+
+    this.exportando = false;
+    this.cdr.detectChanges();
+  }
 }
-
-
-

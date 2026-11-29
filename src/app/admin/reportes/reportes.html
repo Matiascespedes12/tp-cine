@@ -11,6 +11,11 @@
     </select>
   </label>
 
+  <div class="exportar" *ngIf="!cargando && filas.length > 0">
+    <button type="button" (click)="exportarPdf()" [disabled]="exportando">Exportar a PDF</button>
+    <button type="button" (click)="exportarExcel()" [disabled]="exportando">Exportar a Excel</button>
+  </div>
+
   <p *ngIf="cargando">Cargando...</p>
   <p class="error" *ngIf="error">{{ error }}</p>
   <p class="vacio" *ngIf="!cargando && !error && filas.length === 0">No hay ventas en este período.</p>

@@ -59,3 +59,5 @@ export class Propuestas implements OnInit {
     this.cdr.detectChanges();
   }
 }
+
+
