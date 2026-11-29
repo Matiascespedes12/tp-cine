@@ -17,6 +17,7 @@ Trabajo práctico 1 de Programación IV.
 | PWA | `@angular/pwa` con service worker (`ngsw`) |
 | Despliegue | Vercel (redeploy automático con cada push a `main`) |
 | QR | librería `qrcode` |
+| PDF de la entrada | librería `jspdf` (se carga recién al descargar) |
 
 ## Arquitectura
 
@@ -88,7 +89,7 @@ src/app/
 - Detalle con funciones, reseñas con promedio y formulario para reseñar.
 - Mapa de butacas en tiempo real, con accesibles (fila J) y VIP (filas R, S y T) diferenciadas, y aviso de VIP antes de pagar.
 - Registro e inicio de sesión; barra con sesión, permisos y notificaciones.
-- Compra con o sin sesión, cupón de primera compra, uso del crédito, QR por entrada con el código escrito para ingreso manual. En películas con restricción de edad, el resumen y la compra confirmada aclaran que los menores deben ir acompañados de un adulto.
+- Compra con o sin sesión, cupón de primera compra, uso del crédito, QR por entrada con el código escrito para ingreso manual, y descarga de las entradas en PDF (una página por entrada, con película, fecha, sala, butaca y QR). En películas con restricción de edad, el resumen y la compra confirmada aclaran que los menores deben ir acompañados de un adulto.
 - Candy bar: el admin carga categorías y productos, el cliente los suma a la compra y el personal los entrega con el mismo QR.
 - Mis películas: historial visual de las películas que el usuario ya vio (entrada no cancelada de una función pasada), con póster, fecha y su propia calificación.
 - Mi perfil: crédito, entradas con cancelación hasta 2 horas antes, y listas de espera con posición.
@@ -101,7 +102,7 @@ src/app/
 Funcionalidades del pedido que no están:
 
 - Combos y programa de puntos.
-- PDF de la entrada y escaneo del QR con cámara (hoy el código se escribe a mano).
+- Escaneo del QR con cámara (hoy el código se escribe a mano).
 - Preventa, "Próximamente" y alertas.
 - Reportes con gráficos y exportación a PDF o Excel, y log de actividad.
 - Administración de salas y butacas, y funciones repetidas por día de la semana.

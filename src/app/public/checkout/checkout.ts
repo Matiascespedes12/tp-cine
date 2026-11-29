@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { Compras, DetalleCompra, LineaCandy, ProductoCandy } from '../compras';
 import { Butacas } from '../butacas';
 import { Auth } from '../../core/auth';
+import { EntradaPdf } from '../entrada-pdf';
 
 interface ButacaCheckout {
   id: string;
@@ -17,6 +18,9 @@ interface EntradaConQr {
   etiqueta: string;
   codigo: string;
   imagenQr: string;
+  butaca: string;
+  tipo: string;
+  conCandy: boolean;
 }
 
 interface GrupoCandy {
@@ -35,6 +39,11 @@ export class Checkout implements OnInit {
   butacas: ButacaCheckout[] = [];
   precioBase = 0;
   restriccionEdad: number | null = null;
+
+  // Datos de la función, para el PDF de la entrada
+  peliculaNombre = '';
+  fechaHoraInicio = '';
+  salaNombre = '';
   porcentajeDescuento = 0;
   comprando = false;
   compraExitosa = false;
@@ -60,6 +69,7 @@ export class Checkout implements OnInit {
     private comprasService: Compras,
     private butacasService: Butacas,
     private auth: Auth,
+    private entradaPdf: EntradaPdf,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -78,6 +88,9 @@ export class Checkout implements OnInit {
     const funcion = await this.butacasService.obtenerFuncion(this.funcionId!);
     this.precioBase = (funcion as any)?.precio_base || 2000;
     this.restriccionEdad = funcion?.peliculas?.restriccion_edad ?? null;
+    this.peliculaNombre = funcion?.peliculas?.nombre ?? '';
+    this.fechaHoraInicio = funcion?.fecha_hora_inicio ?? '';
+    this.salaNombre = funcion?.salas?.nombre ?? '';
     this.porcentajeDescuento = await this.comprasService.obtenerDescuentoPrimeraCompra();
 
     // Solo si hay sesión se consulta el crédito
@@ -256,7 +269,10 @@ export class Checkout implements OnInit {
         this.entradasConQr.push({
           etiqueta: (butaca ? `Butaca ${butaca.fila}${butaca.numero}` : 'Entrada') + (lleva ? ' · con candy' : ''),
           codigo: entrada.qr_code,
-          imagenQr: await QRCode.toDataURL(entrada.qr_code, { width: 220, margin: 1 })
+          imagenQr: await QRCode.toDataURL(entrada.qr_code, { width: 220, margin: 1 }),
+          butaca: butaca ? `Butaca ${butaca.fila}${butaca.numero}` : 'Entrada',
+          tipo: butaca ? butaca.tipo : 'comun',
+          conCandy: lleva
         });
       }
       this.compraExitosa = true;
@@ -267,7 +283,20 @@ export class Checkout implements OnInit {
     this.comprando = false;
     this.cdr.detectChanges();
   }
+
+  // Descarga un PDF con los datos de la función y el QR de cada entrada
+  async descargarPdf() {
+    await this.entradaPdf.descargar({
+      pelicula: this.peliculaNombre,
+      fechaHora: this.fechaHoraInicio,
+      sala: this.salaNombre,
+      restriccionEdad: this.restriccionEdad,
+      entradas: this.entradasConQr.map(e => ({
+        butaca: e.butaca,
+        tipo: e.tipo,
+        codigo: e.codigo,
+        conCandy: e.conCandy
+      }))
+    });
+  }
 }
-
-
-

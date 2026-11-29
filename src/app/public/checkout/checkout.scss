@@ -224,3 +224,24 @@ h1 {
 }
 
 
+.entrada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  img {
+    display: block;
+    width: 220px;
+    height: 220px;
+  }
+}
+
+.exito .confirmar {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  margin-top: 0.75rem;
+}
