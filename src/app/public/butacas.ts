@@ -13,7 +13,7 @@ export interface Funcion {
   id: string;
   fecha_hora_inicio: string;
   sala_id: string;
-  peliculas: { nombre: string; duracion_min: number };
+  peliculas: { nombre: string; duracion_min: number; restriccion_edad: number | null };
   salas: { nombre: string };
 }
 
@@ -26,7 +26,7 @@ export class Butacas {
   async obtenerFuncion(funcionId: string): Promise<Funcion | null> {
     const { data, error } = await this.supabase.client
       .from('funciones')
-      .select('*, peliculas(nombre, duracion_min), salas(nombre)')
+      .select('*, peliculas(nombre, duracion_min, restriccion_edad), salas(nombre)')
       .eq('id', funcionId)
       .single();
 
@@ -86,5 +86,3 @@ export class Butacas {
     this.supabase.client.removeChannel(canal);
   }
 }
-
-

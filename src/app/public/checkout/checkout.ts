@@ -34,6 +34,7 @@ export class Checkout implements OnInit {
   funcionId: string | null = null;
   butacas: ButacaCheckout[] = [];
   precioBase = 0;
+  restriccionEdad: number | null = null;
   porcentajeDescuento = 0;
   comprando = false;
   compraExitosa = false;
@@ -76,6 +77,7 @@ export class Checkout implements OnInit {
 
     const funcion = await this.butacasService.obtenerFuncion(this.funcionId!);
     this.precioBase = (funcion as any)?.precio_base || 2000;
+    this.restriccionEdad = funcion?.peliculas?.restriccion_edad ?? null;
     this.porcentajeDescuento = await this.comprasService.obtenerDescuentoPrimeraCompra();
 
     // Solo si hay sesión se consulta el crédito
@@ -266,7 +268,3 @@ export class Checkout implements OnInit {
     this.cdr.detectChanges();
   }
 }
-
-
-
-
