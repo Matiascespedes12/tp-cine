@@ -8,6 +8,11 @@ export interface ResumenCancelacion {
   credito_total: number;
 }
 
+export interface ResultadoRepeticion {
+  creadas: { fecha: string; sala: string }[];
+  fallidas: { fecha: string; motivo: string }[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,6 +68,41 @@ export class FuncionesAdmin {
       .single();
 
     return { exito: true, sala: (data as any)?.salas?.nombre };
+  }
+
+  // Fechas (AAAA-MM-DD) entre dos días, ambos incluidos, que caen en alguno de los
+  // días de la semana elegidos (0 = domingo, 1 = lunes ... 6 = sábado)
+  fechasDelRango(desde: string, hasta: string, dias: number[]): string[] {
+    const resultado: string[] = [];
+    const fin = new Date(`${hasta}T12:00:00Z`).getTime();
+
+    for (let t = new Date(`${desde}T12:00:00Z`).getTime(); t <= fin; t += 24 * 60 * 60 * 1000) {
+      const dia = new Date(t);
+      if (dias.includes(dia.getUTCDay())) {
+        resultado.push(dia.toISOString().slice(0, 10));
+      }
+    }
+    return resultado;
+  }
+
+  // Crea una función por cada fecha, de a una por vez. La sala la asigna la base en cada caso:
+  // si en algún día no hay sala libre, ese día queda en "fallidas" y se sigue con los demás.
+  async crearFuncionesRepetidas(
+    peliculaId: string,
+    hora: string,
+    fechas: string[]
+  ): Promise<ResultadoRepeticion> {
+    const resultado: ResultadoRepeticion = { creadas: [], fallidas: [] };
+
+    for (const fecha of fechas) {
+      const r = await this.crearFuncion(peliculaId, fecha, hora);
+      if (r.exito) {
+        resultado.creadas.push({ fecha, sala: r.sala || '' });
+      } else {
+        resultado.fallidas.push({ fecha, motivo: r.error || 'Error desconocido' });
+      }
+    }
+    return resultado;
   }
 
   async cancelarFuncion(

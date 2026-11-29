@@ -38,6 +38,7 @@ src/app/
 **Las reglas de negocio críticas viven en la base de datos, no en el front.** El front se puede manipular desde el navegador; la base no.
 
 - **Asignación automática de sala:** la función `crear_funcion` elige la primera sala sin funciones superpuestas, con 30 minutos de margen. Ignora las funciones canceladas y usa un candado (`pg_advisory_xact_lock`) para que dos administradores no asignen la misma sala a la vez.
+- **Funciones repetidas:** el admin elige película, hora, días de la semana y un rango de fechas (hasta 60 funciones por vez). Se llama a `crear_funcion` una vez por día, de a una, así que cada función tiene su sala asignada por la base con el margen de 30 minutos; si algún día no hay sala libre, ese día queda informado como no creado y se sigue con los demás.
 - **Una butaca no se vende dos veces:** índice único parcial sobre `(funcion_id, butaca_id)` para entradas no canceladas.
 - **QR de un solo uso:** `validar_entrada` cambia el estado con bloqueo de fila (`for update`). Un segundo intento devuelve "ya usada".
 - **Butacas en tiempo real:** el mapa se suscribe con Supabase Realtime a los cambios de `entradas` de esa función. Si otra persona compra o alguien cancela, el mapa se actualiza sin recargar.
@@ -94,7 +95,7 @@ src/app/
 - Candy bar: el admin carga categorías y productos, el cliente los suma a la compra y el personal los entrega con el mismo QR.
 - Mis películas: historial visual de las películas que el usuario ya vio (entrada no cancelada de una función pasada), con póster, fecha y su propia calificación.
 - Mi perfil: crédito, entradas con cancelación hasta 2 horas antes, y listas de espera con posición.
-- Panel de administración: películas con póster (crear, editar, ocultar y mostrar), funciones con sala automática y cancelación atómica, propuestas, roles, cupones (primera compra y por edad), reporte de facturación, candy bar y lista de espera por función.
+- Panel de administración: películas con póster (crear, editar, ocultar y mostrar), funciones con sala automática (sueltas o repetidas por día de la semana) y cancelación atómica, propuestas, roles, cupones (primera compra y por edad), reporte de facturación, candy bar y lista de espera por función.
 - Validación de entradas y entrega del candy por el personal.
 - PWA instalable.
 
@@ -106,7 +107,7 @@ Funcionalidades del pedido que no están:
 - Escaneo del QR con cámara (hoy el código se escribe a mano).
 - Preventa, "Próximamente" y alertas.
 - Reportes con gráficos y exportación a PDF o Excel, y log de actividad.
-- Administración de salas y butacas, y funciones repetidas por día de la semana.
+- Administración de salas y butacas.
 - Push con la app cerrada: hoy los avisos llegan por la campanita y como aviso del sistema mientras la app está abierta o instalada y conectada. Con la app cerrada del todo haría falta una Edge Function de Supabase con claves VAPID.
 
 ## Limitaciones conocidas

@@ -29,6 +29,67 @@
     </button>
   </form>
 
+  <h2>Repetir función varios días</h2>
+  <p class="vacio">
+    Por ejemplo: todos los lunes, martes y viernes a las 18:00. El sistema asigna la sala de cada día.
+  </p>
+
+  <form (ngSubmit)="crearRepetidas()">
+    <label>
+      Película
+      <select name="repPeliculaId" [(ngModel)]="repPeliculaId">
+        <option value="" disabled>Elegir</option>
+        <option *ngFor="let p of peliculas" [value]="p.id">{{ p.nombre }} ({{ p.duracion_min }} min)</option>
+      </select>
+    </label>
+
+    <label>
+      Hora
+      <input type="time" name="repHora" [(ngModel)]="repHora">
+    </label>
+
+    <div class="dias">
+      <span>Días de la semana</span>
+      <label class="dia" *ngFor="let d of diasSemana">
+        <input type="checkbox" [checked]="repDias.includes(d.n)" (change)="toggleDia(d.n)">
+        {{ d.etiqueta }}
+      </label>
+    </div>
+
+    <div class="doble">
+      <label>
+        Desde
+        <input type="date" name="repDesde" [(ngModel)]="repDesde" [min]="hoy">
+      </label>
+      <label>
+        Hasta
+        <input type="date" name="repHasta" [(ngModel)]="repHasta" [min]="hoy">
+      </label>
+    </div>
+
+    <p class="error" *ngIf="errorRep">{{ errorRep }}</p>
+
+    <button type="submit" [disabled]="repitiendo">
+      {{ repitiendo ? 'Creando funciones...' : 'Crear funciones repetidas' }}
+    </button>
+  </form>
+
+  <div class="resumen-rep" *ngIf="resumenRep">
+    <p class="ok" *ngIf="resumenRep.creadas.length > 0">
+      Se crearon {{ resumenRep.creadas.length }} función(es):
+    </p>
+    <ul>
+      <li *ngFor="let c of resumenRep.creadas">{{ c.fecha | date:'EEE d MMM' }}: {{ c.sala }}</li>
+    </ul>
+
+    <p class="error" *ngIf="resumenRep.fallidas.length > 0">
+      No se pudieron crear {{ resumenRep.fallidas.length }} función(es):
+    </p>
+    <ul>
+      <li *ngFor="let f of resumenRep.fallidas">{{ f.fecha | date:'EEE d MMM' }}: {{ f.motivo }}</li>
+    </ul>
+  </div>
+
   <h2>Próximas funciones</h2>
   <p *ngIf="proximas.length === 0" class="vacio">No hay funciones programadas.</p>
   <div class="item" *ngFor="let f of proximas" [class.cancelada]="f.cancelada">
