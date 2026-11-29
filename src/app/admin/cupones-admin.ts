@@ -6,6 +6,7 @@ export interface CuponAdmin {
   codigo: string;
   porcentaje: number;
   tipo: string;
+  edad_minima: number | null;
   activo: boolean;
 }
 
@@ -18,7 +19,7 @@ export class CuponesAdmin {
   async obtener(): Promise<CuponAdmin[]> {
     const { data, error } = await this.supabase.client
       .from('cupones')
-      .select('id, codigo, porcentaje, tipo, activo')
+      .select('id, codigo, porcentaje, tipo, edad_minima, activo')
       .order('codigo');
 
     if (error) {
@@ -44,6 +45,26 @@ export class CuponesAdmin {
     }
     return { exito: true };
   }
+
+  // Crea un cupón segmentado por edad (se aplica a quien tenga esa edad o más)
+  async crearPorEdad(codigo: string, porcentaje: number, edadMinima: number): Promise<{ exito: boolean; error?: string }> {
+    const { data, error } = await this.supabase.client
+      .from('cupones')
+      .insert({
+        codigo,
+        porcentaje,
+        tipo: 'segmentado',
+        edad_minima: edadMinima,
+        activo: true
+      })
+      .select('id');
+
+    if (error) {
+      return { exito: false, error: error.message };
+    }
+    if (!data || data.length === 0) {
+      return { exito: false, error: 'No tenés permiso para crear cupones.' };
+    }
+    return { exito: true };
+  }
 }
-
-

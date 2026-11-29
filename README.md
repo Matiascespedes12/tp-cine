@@ -42,6 +42,7 @@ src/app/
 - **Butacas en tiempo real:** el mapa se suscribe con Supabase Realtime a los cambios de `entradas` de esa función. Si otra persona compra o alguien cancela, el mapa se actualiza sin recargar.
 - **Restricción de edad:** `edad_permitida` se aplica en la política de `entradas` y también dentro de las funciones de compra. La compra anónima se rechaza en películas con restricción.
 - **Cupón de primera compra:** `descuento_primera_compra` lee el porcentaje configurado y lo calcula desde la sesión, según el historial de entradas no canceladas. El admin lo cambia desde una pantalla (con un `check` de 0 a 100 en la base).
+- **Cupones por edad:** el admin crea cupones segmentados (por ejemplo, 30% para mayores de 50). La misma función de la base calcula el descuento: toma la fecha de nacimiento del usuario y devuelve el **mayor** entre el cupón de primera compra (si todavía no compró) y el cupón por edad que le corresponda; no se suman. Como las funciones de compra usan esa función, el descuento se aplica igual con crédito o con candy.
 - **Reseñas:** una por usuario y película (índice único), con estrellas y un comentario de hasta 280 caracteres. Cada usuario solo crea y edita la suya; el nombre del autor sale por una función que no abre la tabla de usuarios.
 - **Más vendidas:** `peliculas_mas_vendidas` agrupa las entradas no canceladas por película y excluye las ocultas. El home reordena y marca el puesto.
 - **Ocultar películas:** un campo `visible`. Ocultar no borra nada: se conservan entradas, reseñas y funciones, y se revierte con un click.
@@ -90,7 +91,7 @@ src/app/
 - Compra con o sin sesión, cupón de primera compra, uso del crédito, QR por entrada con el código escrito para ingreso manual. En películas con restricción de edad, el resumen y la compra confirmada aclaran que los menores deben ir acompañados de un adulto.
 - Candy bar: el admin carga categorías y productos, el cliente los suma a la compra y el personal los entrega con el mismo QR.
 - Mi perfil: crédito, entradas con cancelación hasta 2 horas antes, y listas de espera con posición.
-- Panel de administración: películas con póster (crear, ocultar y mostrar), funciones con sala automática y cancelación atómica, propuestas, roles, cupones, reporte de facturación, candy bar y lista de espera por función.
+- Panel de administración: películas con póster (crear, editar, ocultar y mostrar), funciones con sala automática y cancelación atómica, propuestas, roles, cupones (primera compra y por edad), reporte de facturación, candy bar y lista de espera por función.
 - Validación de entradas y entrega del candy por el personal.
 - PWA instalable.
 
@@ -103,8 +104,6 @@ Funcionalidades del pedido que no están:
 - Preventa, "Próximamente", alertas y "Mis películas".
 - Reportes con gráficos y exportación a PDF o Excel, y log de actividad.
 - Administración de salas y butacas, y funciones repetidas por día de la semana.
-- Editar los datos de una película (hoy se crea y se oculta).
-- Cupón por edad (mayores de 50).
 - Push con la app cerrada: hoy los avisos llegan por la campanita y como aviso del sistema mientras la app está abierta o instalada y conectada. Con la app cerrada del todo haría falta una Edge Function de Supabase con claves VAPID.
 
 ## Limitaciones conocidas

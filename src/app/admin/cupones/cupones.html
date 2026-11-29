@@ -2,6 +2,8 @@
   <h1>Cupones</h1>
   <p class="ayuda">
     Cambiá el porcentaje cuando quieras. El cupón de primera compra se aplica solo a quien todavía no compró.
+    Los cupones por edad se aplican en todas las compras de los usuarios registrados que tengan esa edad o más.
+    Si le corresponden varios descuentos, se aplica el mayor (no se suman).
   </p>
 
   <p *ngIf="cargando">Cargando...</p>
@@ -11,7 +13,7 @@
   <div class="cupon" *ngFor="let c of cupones">
     <div class="cabecera">
       <strong>{{ c.codigo }}</strong>
-      <span class="tipo">{{ tipoTexto(c.tipo) }}</span>
+      <span class="tipo">{{ tipoTexto(c) }}</span>
     </div>
 
     <div class="campos">
@@ -26,4 +28,28 @@
 
     <button type="button" class="guardar" (click)="guardar(c)">Guardar</button>
   </div>
+
+  <h2>Crear cupón por edad</h2>
+  <div class="cupon">
+    <div class="campos">
+      <label>
+        Código
+        <input type="text" [(ngModel)]="nuevoCodigo" placeholder="MAYORES-50">
+      </label>
+      <label>
+        Porcentaje de descuento
+        <input type="number" min="1" max="100" [(ngModel)]="nuevoPorcentaje">
+      </label>
+      <label>
+        Edad mínima (años)
+        <input type="number" min="1" max="120" [(ngModel)]="nuevaEdad">
+      </label>
+    </div>
+
+    <button type="button" class="guardar" [disabled]="creando" (click)="crear()">
+      {{ creando ? 'Creando...' : 'Crear cupón' }}
+    </button>
+  </div>
 </div>
+
+

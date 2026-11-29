@@ -43,7 +43,7 @@
   <div class="desglose" *ngIf="porcentajeDescuento > 0 || hayCandy">
     <div><span>Entradas</span><span>{{ subtotal | currency:'ARS':'symbol-narrow':'1.0-0' }}</span></div>
     <div class="descuento" *ngIf="porcentajeDescuento > 0">
-      <span>Descuento primera compra ({{ porcentajeDescuento }}%)</span>
+      <span>Descuento ({{ porcentajeDescuento }}%)</span>
       <span>-{{ descuento | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
     </div>
     <div *ngIf="hayCandy"><span>Candy bar</span><span>{{ totalCandy | currency:'ARS':'symbol-narrow':'1.0-0' }}</span></div>
@@ -115,5 +115,3 @@
 
   <a routerLink="/" class="confirmar">Volver a la cartelera</a>
 </div>
-
-
