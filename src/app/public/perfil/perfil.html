@@ -44,13 +44,21 @@
           {{ e.funciones.fecha_hora_inicio | date:'EEE d MMM, HH:mm' }}
         </small>
         <small>{{ e.precio | currency:'ARS':'symbol-narrow':'1.0-0' }}</small>
+        <small class="cancelada-cine" *ngIf="e.funciones.cancelada">El cine canceló esta función. Tu dinero pasó a crédito.</small>
       </div>
       <div class="derecha">
         <span class="etiqueta" [class.usada]="e.estado === 'validada'" [class.cancelada]="e.estado === 'cancelada'">
           {{ estadoTexto(e) }}
         </span>
+        <a class="comprar" *ngIf="e.funciones.cancelada" [routerLink]="['/pelicula', e.funciones.pelicula_id]">
+          Elegir otra función
+        </a>
         <button type="button" class="peligro" *ngIf="puedeCancelar(e)" (click)="cancelar(e)">Cancelar</button>
       </div>
     </div>
   </ng-container>
 </div>
+
+
+
+

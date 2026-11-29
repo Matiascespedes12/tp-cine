@@ -11,6 +11,7 @@ export interface MiEntrada {
   funciones: {
     fecha_hora_inicio: string;
     cancelada: boolean;
+    pelicula_id: string;
     peliculas: { nombre: string };
     salas: { nombre: string };
   };
@@ -25,7 +26,7 @@ export class MisEntradas {
   async obtener(usuarioId: string): Promise<MiEntrada[]> {
     const { data, error } = await this.supabase.client
       .from('entradas')
-      .select('id, qr_code, estado, precio, funcion_id, butacas(fila, numero), funciones(fecha_hora_inicio, cancelada, peliculas(nombre), salas(nombre))')
+      .select('id, qr_code, estado, precio, funcion_id, butacas(fila, numero), funciones(fecha_hora_inicio, cancelada, pelicula_id, peliculas(nombre), salas(nombre))')
       .eq('usuario_id', usuarioId)
       .order('fecha_compra', { ascending: false });
 
@@ -46,5 +47,3 @@ export class MisEntradas {
     return { exito: true, credito: Number(data.credito), ofrecida: !!data.ofrecida_a_la_lista };
   }
 }
-
-
