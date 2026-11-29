@@ -55,7 +55,7 @@ src/app/
 **Puntos del último pedido del cliente**
 
 - **Cancelación de una función por el cine:** `cancelar_funcion` corre en **una sola transacción**: acredita a cada usuario el total de sus entradas **y del candy que todavía no se retiró**, deja un movimiento de crédito, crea una notificación, libera las butacas y marca la función como cancelada. Si cualquier paso falla, no se acredita a nadie. El crédito se puede gastar en otra función de la misma película (`comprar_con_credito` y `comprar_con_productos`, que recalculan los precios en la base).
-- **Notificaciones:** tabla `notificaciones` con Realtime. La campanita de la barra muestra los avisos sin recargar.
+- **Notificaciones:** tabla `notificaciones` con Realtime. La campanita de la barra muestra los avisos sin recargar y, si el usuario dio permiso, también salen como aviso del sistema (Notification API, a través del service worker de la PWA cuando existe).
 - **Propuestas de películas:** cada cliente puede tener una propuesta pendiente a la vez (índice único parcial). El admin acepta o rechaza; al aceptar se abre el formulario de películas con los datos cargados, y la propuesta se marca aceptada recién cuando la película se crea.
 - **Roles configurables:** modelo usuario ↔ rol ↔ permiso. El admin crea roles con permisos (`peliculas`, `funciones`, `propuestas`, `validacion`, `reportes`, `candy`) y los asigna por email. `tiene_permiso()` se usa en las políticas RLS y en las funciones; en Angular, un guard por permiso y una barra que muestra solo lo permitido. Gestionar roles es exclusivo del admin, para que nadie pueda darse permisos a sí mismo.
 - **Lista de espera:** cuando una función se agota, los usuarios registrados se anotan y ven su posición. Si alguien cancela su compra (hasta 2 horas antes, con crédito), `cancelar_entrada` ofrece la butaca al primero de la lista con **15 minutos** para comprarla. La reserva se impone con un trigger en `entradas`, también para la compra con crédito. Al vencer el plazo, pasa al siguiente. El admin ve cuánta gente espera por función.
@@ -87,7 +87,7 @@ src/app/
 - Detalle con funciones, reseñas con promedio y formulario para reseñar.
 - Mapa de butacas en tiempo real, con accesibles (fila J) y VIP (filas R, S y T) diferenciadas, y aviso de VIP antes de pagar.
 - Registro e inicio de sesión; barra con sesión, permisos y notificaciones.
-- Compra con o sin sesión, cupón de primera compra, uso del crédito, QR por entrada con el código escrito para ingreso manual.
+- Compra con o sin sesión, cupón de primera compra, uso del crédito, QR por entrada con el código escrito para ingreso manual. En películas con restricción de edad, el resumen y la compra confirmada aclaran que los menores deben ir acompañados de un adulto.
 - Candy bar: el admin carga categorías y productos, el cliente los suma a la compra y el personal los entrega con el mismo QR.
 - Mi perfil: crédito, entradas con cancelación hasta 2 horas antes, y listas de espera con posición.
 - Panel de administración: películas con póster (crear, ocultar y mostrar), funciones con sala automática y cancelación atómica, propuestas, roles, cupones, reporte de facturación, candy bar y lista de espera por función.
@@ -105,8 +105,7 @@ Funcionalidades del pedido que no están:
 - Administración de salas y butacas, y funciones repetidas por día de la semana.
 - Editar los datos de una película (hoy se crea y se oculta).
 - Cupón por edad (mayores de 50).
-- La entrada no aclara "debe ir acompañado de un adulto" (solo lo dice el detalle de la película).
-- Notificaciones push reales (hoy los avisos van por la campanita en tiempo real).
+- Push con la app cerrada: hoy los avisos llegan por la campanita y como aviso del sistema mientras la app está abierta o instalada y conectada. Con la app cerrada del todo haría falta una Edge Function de Supabase con claves VAPID.
 
 ## Limitaciones conocidas
 
